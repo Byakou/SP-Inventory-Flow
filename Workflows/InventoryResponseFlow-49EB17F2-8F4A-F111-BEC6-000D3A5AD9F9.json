@@ -1,0 +1,360 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_microsoftforms-1": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cr49f_sharedmicrosoftforms_4b99e"
+        },
+        "api": {
+          "name": "shared_microsoftforms"
+        }
+      },
+      "shared_excelonlinebusiness-2": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cr49f_sharedexcelonlinebusiness_d0941"
+        },
+        "api": {
+          "name": "shared_excelonlinebusiness"
+        }
+      },
+      "shared_excelonlinebusiness-1": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cr49f_sharedexcelonlinebusiness_c009b"
+        },
+        "api": {
+          "name": "shared_excelonlinebusiness"
+        }
+      },
+      "shared_office365-1": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cr49f_sharedoffice365_12371"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "When_a_new_response_is_submitted": {
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "metadata": {
+            "operationMetadataId": "c24f0896-0d6f-42cf-8214-24c0979aaecf"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "parameters": {
+              "form_id": "gJWlZFG6YkWLYa2s6iBStD6M-y1egehBskGa0FBuwIZUQTlKTVFNQkhYUFlaNVIwUUFEV1VSV1UySi4u"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_microsoftforms",
+              "connectionName": "shared_microsoftforms-1",
+              "operationId": "CreateFormWebhook"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Get_response_details": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "5a12e1cb-37d3-4be3-ac72-3a85650b61fa"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "form_id": "gJWlZFG6YkWLYa2s6iBStD6M-y1egehBskGa0FBuwIZUQTlKTVFNQkhYUFlaNVIwUUFEV1VSV1UySi4u",
+              "response_id": "@triggerOutputs()?['body/resourceData/responseId']"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_microsoftforms",
+              "connectionName": "shared_microsoftforms-1",
+              "operationId": "GetFormResponseById"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Convert_time_zone": {
+          "runAfter": {
+            "Set_variable_email": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "3f682bf4-b956-45f5-9271-619035d7124f"
+          },
+          "type": "Expression",
+          "kind": "ConvertTimeZone",
+          "inputs": {
+            "baseTime": "@outputs('Get_response_details')?['body/submitDate']",
+            "sourceTimeZone": "Atlantic Standard Time",
+            "destinationTimeZone": "Atlantic Standard Time",
+            "formatString": "d"
+          }
+        },
+        "LIST_STORE_ROWS": {
+          "runAfter": {
+            "Get_response_details": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "01RA7FZU7QP2UQ77YRNRHKYQBPL77W3JAI": "/Departments/IT/Phillip List Automate Linking.xlsx",
+            "tableId": "{5C67ED54-AEB2-4F17-93F5-369D80E8C9EE}",
+            "operationMetadataId": "3638fd9b-db2e-47fe-85b0-b57355c58844",
+            "01RA7FZUZCE6IAVWCVNZB3MAWH4SGE2XCA": "/Departments/Analytics/Ops/Locations/Store Information - Master List.xlsx"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "source": "sites/shoepalace.sharepoint.com,e10e176d-2972-47dc-9741-7c955aaff781,629b61e6-4f26-4675-99f4-136fd7a577ae",
+              "drive": "b!bRcO4XIp3EeXQXyVWq_3geZhm2ImT3VGmfQTb9eld65UvV4kdaqGRabuGeXmcPdQ",
+              "file": "01RA7FZU7QP2UQ77YRNRHKYQBPL77W3JAI",
+              "table": "{5C67ED54-AEB2-4F17-93F5-369D80E8C9EE}"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness",
+              "connectionName": "shared_excelonlinebusiness-2",
+              "operationId": "GetItems"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "LIST_DM_ROWS": {
+          "runAfter": {
+            "LIST_STORE_ROWS": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "01RA7FZU7QP2UQ77YRNRHKYQBPL77W3JAI": "/Departments/IT/Phillip List Automate Linking.xlsx",
+            "tableId": "{F6A35C5E-97D0-46EB-9749-B4EC9047E336}",
+            "operationMetadataId": "49051008-62de-4e0f-8ba7-345e6590c69f"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "source": "sites/shoepalace.sharepoint.com,e10e176d-2972-47dc-9741-7c955aaff781,629b61e6-4f26-4675-99f4-136fd7a577ae",
+              "drive": "b!bRcO4XIp3EeXQXyVWq_3geZhm2ImT3VGmfQTb9eld65UvV4kdaqGRabuGeXmcPdQ",
+              "file": "01RA7FZU7QP2UQ77YRNRHKYQBPL77W3JAI",
+              "table": "{F6A35C5E-97D0-46EB-9749-B4EC9047E336}"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness",
+              "connectionName": "shared_excelonlinebusiness-2",
+              "operationId": "GetItems"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Initialize_targetDM": {
+          "runAfter": {
+            "LIST_DM_ROWS": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "5c0c6a7a-a7db-4f23-b248-6ab9132d2bc7"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "TargetDM",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "Initialize_targetEmail": {
+          "runAfter": {
+            "Initialize_targetDM": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "b354287f-1130-454b-b0ca-dd5b969affcd"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "targetEmail",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "Filter_array_Name": {
+          "runAfter": {
+            "Initialize_targetEmail": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "da614f7f-655c-4dd9-92d2-893aacd0b270"
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('LIST_STORE_ROWS')?['body/value']",
+            "where": "@and(\r\n  not(empty(item()?['Aptos'])),\r\n  startsWith(\r\n    outputs('Get_response_details')?['body/r7ac47b3393f442f8a1a247447d1eb30e'],\r\n    item()?['Aptos']\r\n  )\r\n)"
+          }
+        },
+        "Set_variable": {
+          "runAfter": {
+            "Filter_array_Name": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "43e4bdc3-a153-4cf3-895e-8a4fea96df3c"
+          },
+          "type": "SetVariable",
+          "inputs": {
+            "name": "TargetDM",
+            "value": "@first(body('Filter_array_Name'))?['District Manager']"
+          }
+        },
+        "Filter_array_Email": {
+          "runAfter": {
+            "Set_variable": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "2788ab32-9fae-4ead-9100-38dec4214c09"
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('LIST_DM_ROWS')?['body/value']",
+            "where": "@startsWith(variables('TargetDM'),item()?['District Manager'])"
+          }
+        },
+        "Set_variable_email": {
+          "runAfter": {
+            "Filter_array_Email": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "2852289b-0b8a-4eeb-8223-27ba7691429e"
+          },
+          "type": "SetVariable",
+          "inputs": {
+            "name": "targetEmail",
+            "value": "@first(body('Filter_array_Email'))?['Email']"
+          }
+        },
+        "Add_a_row_into_a_table_1": {
+          "runAfter": {
+            "Convert_time_zone": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "01RA7FZU523G4XUNYG7RGYDUGE4OFJRA74": "/Departments/IT/Inventory Items/SP Inventory - Full List.xlsx",
+            "tableId": "{6383C663-1F80-4B51-ACBC-1225514FED9E}",
+            "operationMetadataId": "3c4f9da4-bd54-4a0e-8aa6-a62202caa064"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "source": "sites/shoepalace.sharepoint.com,e10e176d-2972-47dc-9741-7c955aaff781,629b61e6-4f26-4675-99f4-136fd7a577ae",
+              "drive": "b!bRcO4XIp3EeXQXyVWq_3geZhm2ImT3VGmfQTb9eld65UvV4kdaqGRabuGeXmcPdQ",
+              "file": "01RA7FZU523G4XUNYG7RGYDUGE4OFJRA74",
+              "table": "{6383C663-1F80-4B51-ACBC-1225514FED9E}",
+              "item/Date": "@body('Convert_time_zone')",
+              "item/Taken by (user)": "@outputs('Get_response_details')?['body/responder']",
+              "item/Equipment": "@{outputs('Get_response_details')?['body/rf398d0a3eee8491fabaa9fb95d6fb68c']} @{outputs('Get_response_details')?['body/r0d8c765d4ba84aa88fc5409525cce31e']}",
+              "item/Quantity Needed": "@outputs('Get_response_details')?['body/re08d6608f3984a33af7426471e03fbf5']",
+              "item/Location": " @{outputs('Get_response_details')?['body/r7ac47b3393f442f8a1a247447d1eb30e']}",
+              "item/Shipping Tracking Number": "@outputs('Get_response_details')?['body/r10b31d1931264275a0e5758971231bf9']",
+              "item/Return Tracking Number": "@outputs('Get_response_details')?['body/ra64ea0b3a19c4e7b825253738458d86f']",
+              "item/Shipping Speed": "@outputs('Get_response_details')?['body/r1ec13a8064af42ddafbcf5d7e95a252b']"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness",
+              "connectionName": "shared_excelonlinebusiness-1",
+              "operationId": "AddRowV2"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Run_script_1": {
+          "runAfter": {
+            "Add_a_row_into_a_table_1": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "01RA7FZU523G4XUNYG7RGYDUGE4OFJRA74": "/Departments/IT/Inventory Items/SP Inventory - Full List.xlsx",
+            "operationMetadataId": "a3b3b55c-78bf-47a8-b208-746032e6ba02",
+            "tableId": null
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "source": "sites/shoepalace.sharepoint.com,e10e176d-2972-47dc-9741-7c955aaff781,629b61e6-4f26-4675-99f4-136fd7a577ae",
+              "drive": "b!bRcO4XIp3EeXQXyVWq_3geZhm2ImT3VGmfQTb9eld65UvV4kdaqGRabuGeXmcPdQ",
+              "file": "01RA7FZU523G4XUNYG7RGYDUGE4OFJRA74",
+              "scriptId": "ms-officescript%3A%2F%2Fonedrive_business_itemlink%2F01AS6HAUXUCNTBD732OJF37EG7WS5BAQA5"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness",
+              "connectionName": "shared_excelonlinebusiness-1",
+              "operationId": "RunScriptProd"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Send_an_email_(V2)_1_1": {
+          "runAfter": {
+            "Convert_time_zone": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "44059094-4bb2-4f10-8bcd-5056ac75e8cc"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "emailMessage/To": "@{replace(outputs('Get_response_details')?['body/r7ac47b3393f442f8a1a247447d1eb30e'], ' ','')}@shoepalace.com",
+              "emailMessage/Subject": "@{outputs('Get_response_details')?['body/rf398d0a3eee8491fabaa9fb95d6fb68c']} has Shipped! - @{outputs('Get_response_details')?['body/r7ac47b3393f442f8a1a247447d1eb30e']}",
+              "emailMessage/Body": "<p class=\"editor-paragraph\">Hello @{outputs('Get_response_details')?['body/r7ac47b3393f442f8a1a247447d1eb30e']},</p><br><p class=\"editor-paragraph\">This is an automated notification to let you know that you will be receiving @{outputs('Get_response_details')?['body/re08d6608f3984a33af7426471e03fbf5']}<b><strong class=\"editor-text-bold\"> </strong></b>@{outputs('Get_response_details')?['body/rf398d0a3eee8491fabaa9fb95d6fb68c']} via @{outputs('Get_response_details')?['body/r1ec13a8064af42ddafbcf5d7e95a252b']}. It will be labeled with your store number and marked with green or orange SP tape for easy identification.</p><br><p class=\"editor-paragraph\">Check your shipping information <a href=\"https://www.fedex.com/fedextrack/?trknbr=@{outputs('Get_response_details')?['body/r10b31d1931264275a0e5758971231bf9']}\" class=\"editor-link\">here</a></p><br><p class=\"editor-paragraph\">Please reply to this email to confirm the device has arrived at your store or if you have any questions or concerns.</p><p class=\"editor-paragraph\"><br>Additional Notes: @{outputs('Get_response_details')?['body/r8ae6a93ecc634b49a0ce80a2208cae19']}</p><br><p class=\"editor-paragraph\">Thank you,</p><p class=\"editor-paragraph\"><b><strong class=\"editor-text-bold\">IT Store Support</strong></b></p><p class=\"editor-paragraph\">storesupport@shoepalace.com</p><br>",
+              "emailMessage/Cc": "@variables('targetEmail')",
+              "emailMessage/Bcc": "OzzieR@shoepalace.com;phillipma@shoepalace.com;edgarg@shoepalace.com",
+              "emailMessage/Importance": "High"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+              "connectionName": "shared_office365-1",
+              "operationId": "SendEmailV2"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
